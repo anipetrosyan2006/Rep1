@@ -1,0 +1,33 @@
+from typing import List, Tuple
+
+Graph = List[List[Tuple[int, int]]]
+
+
+def depth_first(graph: Graph, node: int, seen: List[bool], visit_order: List[int]) -> None:
+    if seen[node]:
+        return
+
+    seen[node] = True
+    visit_order.append(node)
+
+    for neighbor, _weight in graph[node]:
+        depth_first(graph, neighbor, seen, visit_order)
+
+
+if __name__ == "__main__":
+    graph: Graph = [
+        [(1, 1), (2, 1)],
+        [(0, 1), (3, 1), (4, 1)],
+        [(0, 1), (5, 1)],
+        [(1, 1)],
+        [(1, 1), (5, 1)],
+        [(2, 1), (4, 1)],
+    ]
+
+    seen = [False] * len(graph)
+    visit_order: List[int] = []
+
+    depth_first(graph, 0, seen, visit_order)
+
+    print("Visited:", seen)
+    print("Order:", visit_order)
