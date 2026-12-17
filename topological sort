@@ -1,0 +1,35 @@
+from collections import deque
+from typing import Dict, Hashable, List, Set
+
+Graph = Dict[Hashable, List[Hashable]]
+
+
+def order_tasks(graph: Graph) -> List[Hashable]:
+    seen: Set[Hashable] = set()
+    result: deque = deque()
+
+    def explore(node: Hashable) -> None:
+        seen.add(node)
+        for successor in graph.get(node, []):
+            if successor not in seen:
+                explore(successor)
+        result.appendleft(node)
+
+    for start in graph:
+        if start not in seen:
+            explore(start)
+
+    return list(result)
+
+
+if __name__ == "__main__":
+    dag: Graph = {
+        "A": ["C"],
+        "B": ["C", "D"],
+        "C": ["E"],
+        "D": ["F"],
+        "E": ["F"],
+        "F": [],
+    }
+
+    print(order_tasks(dag))
