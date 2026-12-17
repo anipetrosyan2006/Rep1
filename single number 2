@@ -1,0 +1,13 @@
+from collections import Counter
+
+
+def find_unique_triple_free(values: list[int]) -> int:
+    freq = Counter(values)
+    for number, count in freq.items():
+        if count != 3:
+            return number
+
+
+if __name__ == "__main__":
+    sample = [2, 2, 3, 2]
+    print(find_unique_triple_free(sample))
