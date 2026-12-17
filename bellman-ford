@@ -1,0 +1,35 @@
+import math
+from typing import List, Tuple
+
+Edge = Tuple[int, int, float]
+
+
+def relax_once(dist: List[float], edges: List[Edge], poison: bool = False) -> bool:
+    changed = False
+    for u, v, weight in edges:
+        if dist[u] + weight < dist[v]:
+            dist[v] = -math.inf if poison else dist[u] + weight
+            changed = True
+    return changed
+
+
+def distances_with_negatives(node_count: int, edges: List[Edge], source: int) -> List[float]:
+    dist: List[float] = [math.inf] * node_count
+    dist[source] = 0
+
+    for _ in range(node_count - 1):
+        if not relax_once(dist, edges):
+            break
+
+    for _ in range(node_count - 1):
+        relax_once(dist, edges, poison=True)
+
+    return dist
+
+
+if __name__ == "__main__":
+    edges_ok: List[Edge] = [(0, 1, 4), (0, 2, 5), (1, 2, -3), (2, 3, 2), (3, 1, 1)]
+    edges_cycle: List[Edge] = [(0, 1, 1), (1, 2, -1), (2, 1, -1), (2, 3, 1)]
+
+    print("No negative cycle:", distances_with_negatives(5, edges_ok, 0))
+    print("Negative cycle:", distances_with_negatives(5, edges_cycle, 0))
