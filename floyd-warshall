@@ -1,0 +1,76 @@
+import math
+from typing import List, Optional, Tuple
+
+Matrix = List[List[float]]
+HopTable = List[List[Optional[int]]]
+
+
+def sweep(dist: Matrix, next_hop: HopTable, poison: bool = False) -> None:
+    size = len(dist)
+    for mid in range(size):
+        for src in range(size):
+            for dst in range(size):
+                via = dist[src][mid] + dist[mid][dst]
+                if via < dist[src][dst]:
+                    if poison:
+                        dist[src][dst] = -math.inf
+                        next_hop[src][dst] = None
+                    else:
+                        dist[src][dst] = via
+                        next_hop[src][dst] = next_hop[src][mid]
+
+
+def all_pairs_shortest(matrix: Matrix) -> Tuple[Matrix, HopTable]:
+    size = len(matrix)
+    dist = [list(row) for row in matrix]
+    next_hop: HopTable = [
+        [dst if row[dst] != math.inf else None for dst in range(size)]
+        for row in matrix
+    ]
+
+    sweep(dist, next_hop)
+    sweep(dist, next_hop, poison=True)
+
+    return dist, next_hop
+
+
+def rebuild_route(dist: Matrix, next_hop: HopTable, src: int, dst: int) -> List[int]:
+    if dist[src][dst] in (math.inf, -math.inf):
+        return []
+
+    route = [src]
+    current = src
+    while current != dst:
+        current = next_hop[current][dst]
+        route.append(current)
+
+    return route
+
+
+if __name__ == "__main__":
+    INF = math.inf
+
+    graph: Matrix = [
+        [0, 3, INF, 7],
+        [8, 0, 2, INF],
+        [5, INF, 0, 1],
+        [2, INF, INF, 0],
+    ]
+    dist, next_hop = all_pairs_shortest(graph)
+
+    print("Distances:")
+    for row in dist:
+        print(row)
+    print("Route 0 -> 3:", rebuild_route(dist, next_hop, 0, 3))
+    print("Route 3 -> 2:", rebuild_route(dist, next_hop, 3, 2))
+
+    cyclic: Matrix = [
+        [0, 1, INF],
+        [INF, 0, -2],
+        [INF, 1, 0],
+    ]
+    dist_cyclic, _ = all_pairs_shortest(cyclic)
+
+    print("\nWith a negative cycle:")
+    for row in dist_cyclic:
+        print(row)
